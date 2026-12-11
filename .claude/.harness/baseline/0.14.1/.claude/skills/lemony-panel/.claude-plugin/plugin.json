@@ -1,0 +1,6 @@
+{
+  "name": "lemony-panel",
+  "version": "0.14.1",
+  "description": "A pane beside the chat with the lemony task in hand and the step it is on",
+  "types": "./types/index.d.ts"
+}
