@@ -37,10 +37,14 @@ del harness, no una dependencia de la app).
 
 ## Product / UX Decisions
 
-- **PD1 — Reiniciar**: vuelve al inicio del tramo actual (25:00, 5:00 o 15:00) y queda siempre en pausa — porque es predecible: Reiniciar nunca pone el reloj en marcha por sí solo.
+- **PD1 — Reiniciar**: vuelve al inicio del tramo actual (25:00, 5:00 o 15:00) y queda parado, igual que al cargar (sin indicador «en pausa»; ver PD8) — porque es predecible: Reiniciar nunca pone el reloj en marcha por sí solo.
 - **PD2 — Botones**: Empezar, Pausar y Reiniciar siempre visibles; Empezar desactivado mientras corre (y sirve para reanudar tras pausar), Pausar desactivado cuando está parado — porque la pantalla no cambia de forma y un lector de pantalla anuncia lo que no está disponible.
 - **PD3 — Contador de pomodoros**: un pomodoro cuenta al terminar un tramo de trabajo; se muestra el total de la sesión y cuatro marcas con la posición en el ciclo hasta el descanso largo — porque un vistazo da el total y cuánto falta para el descanso largo.
 - **PD4 — Título de la pestaña**: mientras corre, el título del documento muestra tiempo y tramo (p. ej. `24:13 · Trabajo`); parado (inicial o en pausa), el título normal de la app — porque permite consultarlo desde otra pestaña. Añadido por el requester durante el grill (no estaba en la petición).
+
+- **PD6 — Preajustes de duración**: bajo los botones, una lista siempre visible con tres combinaciones (trabajo/descanso/descanso largo, en minutos): 25/5/15 (por defecto al cargar), 50/10/30 y 15/3/10. El ciclo sigue siendo de 4 pomodoros antes del descanso largo. Elegido por el requester a raíz de la crítica de diseño; sustituye el «25/5/15 fijo» de la petición original.
+- **PD7 — Cambiar de preajuste**: si no hay tramo a medias (estado inicial o tras Reiniciar), el cambio se aplica directamente. Si hay un tramo a medias (en marcha o en pausa), un diálogo propio de la app (no el `confirm` del navegador) pregunta «¿Seguro que quieres finalizar el tramo?»; al confirmar, el tramo actual vuelve al inicio con la nueva duración y queda parado; al cancelar, nada cambia. Los pomodoros contados se conservan.
+- **PD8 — «En pausa» frente a «parado»**: «En pausa» solo se muestra cuando un tramo se ha parado a medias con Pausar. El estado inicial y el estado tras Reiniciar o tras cambiar de preajuste se ven igual («parado»), sin ese indicador. Afina PD1.
 
 ## Technical Decisions
 
@@ -50,17 +54,19 @@ del harness, no una dependencia de la app).
 
 - **Lógica del ciclo** (tramos, transición automática, descanso largo cada 4, contador, Reiniciar, Pausar/Empezar, tiempo por hora real): tests unitarios con Vitest sobre un núcleo puro, con reloj inyectado.
 - **Formato mm:ss y título de pestaña**: tests unitarios.
+- **Preajustes** (cambio directo sin tramo a medias, confirmación con tramo a medias, conservación del contador): tests sobre el núcleo; el diálogo, con el DOM de Vitest si es posible.
 - **Interfaz** (estado de botones, texto mostrado): tests con el DOM de Vitest si no exige dependencias extra; si no, núcleo testeado y la UI verificada a mano.
 - **Pitido en segundo plano**: no se automatiza; comprobación manual en navegador real (ver Assumptions).
 
 ## Out of Scope
 
 - Guardar nada entre recargas (al recargar empieza de cero).
-- Duraciones configurables, botón de saltar tramo, notificaciones del sistema, animaciones.
+- Duraciones libres (campos para escribir minutos), más preajustes que los tres de PD6, botón de saltar tramo, notificaciones del sistema, animaciones.
 - Cualquier dependencia además de Vite, TypeScript, Vitest y ESLint.
 
 ## Discarded Alternatives
 
+- **Duraciones libres** y **aplazar el cambio de preajuste al siguiente tramo** / **arrancar solo tras cambiar**: descartados (PD6, PD7).
 - **Reiniciar mantiene/arranca la marcha**: descartado por imprevisible (PD1).
 - **Un botón Empezar/Pausar alterno** o **botones siempre activos**: descartados (PD2).
 - **Solo total** o **solo posición en el ciclo**: descartados (PD3).
