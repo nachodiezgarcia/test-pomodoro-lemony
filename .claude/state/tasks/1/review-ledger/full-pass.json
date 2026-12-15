@@ -1,0 +1,105 @@
+{
+  "version": 3,
+  "step": "full-pass",
+  "criteria": [
+    { "id": "T1", "evidence": "package.json scripts dev/build/typecheck/test/lint; npm ls --depth=0 shows exactly vite, typescript, vitest, eslint, @eslint/js, typescript-eslint (+ @lemoncode/lemony); index.html lang=es, title Pomodoro; all five scripts green on re-run" },
+    { "id": "T2", "evidence": "pomodoro.ts keeps endsAt, remaining = endsAt - now; formatTime ceil; real run renders Trabajo 25:00" },
+    { "id": "T3", "evidence": "pause stores pausedRemaining, start resumes with a new endsAt, reset clears both to stopped; pause/reset tick first so a passed end mark is processed; specs green" },
+    { "id": "T4", "evidence": "tick loops over every passed end mark, next segment from the previous endsAt (probe endedAt->now killed); long break at cyclePosition>=4, back to 0 on next work; returns started segments" },
+    { "id": "T5", "evidence": "selectPreset applied/needs-confirmation/unchanged (probe paused->applied killed), confirmPreset sets preset + reset; count kept" },
+    { "id": "T6", "evidence": "present.ts read against §6/§10; spec table covers label, pause suffix, buttons, variant, counters, marks, title, surface; pauseEnabled probe killed" },
+    { "id": "T7", "evidence": "index.html/app.css/tokens.css; tokens.spec mirrors the JSON; design-tokens validate 133 tokens, contrast 23 pairs green; focusAfterPress tested; visual checks manual for the human" },
+    { "id": "T8", "evidence": "announce.ts messages, minuteWarning running-only 1..15 and first-minute guard (probe on the 15 bound killed); aria-live=polite region; queue in screen.ts read" },
+    { "id": "T9", "evidence": "buildPresets: aria-pressed buttons, labelledby title, describedby desc, circle aria-hidden, role=group named Duración de los tramos; Tiempos announcement tested (probe killed)" },
+    { "id": "T10", "evidence": "native <dialog> with PD7 copy, Cancelar autofocus + explicit focus, Escape -> close -> false, focus back to trigger; main.ts re-ticks after the dialog then confirmPreset + beeper.cancel; keyboard/SR check manual" },
+    { "id": "T11", "evidence": "beep.ts arm create/resume in the Empezar click (probe killed), schedule at currentTime+(endsAt-now)/1000 (probe killed), cancel on pause/reset/confirm in main.ts; hidden-tab check manual" },
+    { "id": "T12", "evidence": "beep.ts schedules BEEP_COUNT=3 sines 880 Hz 0.2 s at +0/+0.3/+0.6 s (0.8 s total, first at the end mark); pending holds all three, cancel stops all three together, LATE_GRACE_MS and stale-after-sleep rules kept, all three finish once the first started; 12 beep specs green; probes on count, gap, stop-all and first-start condition killed; built bundle carries it" },
+    { "id": "PD1", "evidence": "reset() -> stopped at the start of the current segment, no pause trace (spec)" },
+    { "id": "PD2", "evidence": "three buttons always present; start disabled running, pause disabled stopped/paused (spec, probe killed)" },
+    { "id": "PD3", "evidence": "pomodoro counts on work end; 4 aria-hidden marks + total + accessible label" },
+    { "id": "PD4", "evidence": "documentTitle mm:ss · Tramo while running, Pomodoro otherwise (spec)" },
+    { "id": "PD5", "evidence": "remaining from the real-time end mark; next segment at previous endsAt; beeps scheduled ahead on the AudioContext clock and cancelled on pause/reset/confirm; hidden-tab behaviour is the PRD's unchecked assumption, left to the human" },
+    { "id": "PD6", "evidence": "PRESETS 25/5/15 default, 50/10/30, 15/3/10; cycle stays 4; list under the buttons" },
+    { "id": "PD7", "evidence": "direct change when stopped; own <dialog> with the PD7 question when running/paused; confirm restarts stopped with the new duration; cancel changes nothing; count kept" },
+    { "id": "PD8", "evidence": "paused only for status paused; reset/confirm leave stopped without En pausa" },
+    { "id": "PD9", "evidence": "three beeps, same ~880 Hz / ~0.2 s tone, 0.1 s gaps, 0.8 s < 1 s total, scheduled ahead and cancelled together on Pausar/Reiniciar/confirmed preset (see T12)" }
+  ],
+  "gates": [
+    { "kind": "script", "script": "build", "evidence": "tsc --noEmit && vite build green" },
+    { "kind": "script", "script": "typecheck", "evidence": "green" },
+    { "kind": "script", "script": "lint", "evidence": "eslint . green" },
+    { "kind": "script", "script": "test", "evidence": "vitest 168/168 green (8 files)" },
+    { "kind": "script", "script": "npm audit --audit-level=moderate", "evidence": "0 vulnerabilities" },
+    { "kind": "script", "script": "lemony design-tokens validate / contrast", "evidence": "133 tokens valid (tokens.css skipped by scan_exclude); 23 contrast pairs meet their floor" },
+    { "kind": "real-run", "evidence": "vite preview :4191 + headless Chrome --dump-dom: title Pomodoro, surface work, Trabajo 25:00, 0 pomodoros, 3 preset toggles (first aria-pressed=true); built JS carries the 880 Hz tone and the stop-at-currentTime cancel loop. Audio/timing/dialog paths remain the human's manual browser checks." }
+  ],
+  "mutants": {
+    "basis": "declared-risk",
+    "files": [
+      { "file": "src/audio/beep.ts", "status": "probed", "probes": [
+        { "mutation": "BEEP_COUNT 3 -> 2", "outcome": "killed", "killedBy": "src/audio/beep.spec.ts" },
+        { "mutation": "GAP_S 0.1 -> 0.2", "outcome": "killed", "killedBy": "src/audio/beep.spec.ts" },
+        { "mutation": "cancel stops only the first oscillator", "outcome": "killed", "killedBy": "src/audio/beep.spec.ts" },
+        { "mutation": "cancel decides on the last beep's start (at + 0.6) instead of the first", "outcome": "killed", "killedBy": "src/audio/beep.spec.ts" },
+        { "mutation": "dropped `&& sinceEnd <= LATE_GRACE_MS`", "outcome": "killed", "killedBy": "src/audio/beep.spec.ts" },
+        { "mutation": "LATE_GRACE_MS 1000 -> 120", "outcome": "survived" },
+        { "mutation": "dropped `- this.now()` from the audio offset", "outcome": "killed", "killedBy": "src/audio/beep.spec.ts" },
+        { "mutation": "resume only when state is closed instead of suspended", "outcome": "killed", "killedBy": "src/audio/beep.spec.ts" }
+      ] },
+      { "file": "src/core/pomodoro.ts", "status": "probed", "probes": [
+        { "mutation": "next endsAt from now() instead of the previous end mark", "outcome": "killed", "killedBy": "src/core/pomodoro.spec.ts" },
+        { "mutation": "needs-confirmation only while running (paused applies directly)", "outcome": "killed", "killedBy": "src/core/pomodoro.spec.ts" }
+      ] },
+      { "file": "src/core/format.ts", "status": "probed", "probes": [
+        { "mutation": "clamp Math.max(0, ...) -> Math.max(-1, ...)", "outcome": "survived" }
+      ] },
+      { "file": "src/core/presets.ts", "status": "probed", "probes": [
+        { "mutation": "long preset break 10 -> 11", "outcome": "killed", "killedBy": "src/ui/preset-view.spec.ts" }
+      ] },
+      { "file": "src/ui/announce.ts", "status": "probed", "probes": [
+        { "mutation": "`minutes > WARN_FROM_MINUTES` -> `>=`", "outcome": "killed", "killedBy": "src/ui/announce.spec.ts" }
+      ] },
+      { "file": "src/ui/present.ts", "status": "probed", "probes": [
+        { "mutation": "pauseEnabled when status !== stopped", "outcome": "killed", "killedBy": "src/ui/present.spec.ts" }
+      ] },
+      { "file": "src/ui/preset-view.ts", "status": "probed", "probes": [
+        { "mutation": "description shows break minutes as Trabajo", "outcome": "killed", "killedBy": "src/ui/preset-view.spec.ts" }
+      ] },
+      { "file": "src/ui/focus.ts", "status": "probed", "probes": [
+        { "mutation": "PAIR.reset 'reset' -> 'start' (equivalent: reset is always enabled)", "outcome": "survived" }
+      ] },
+      { "file": "src/ui/labels.ts", "status": "probed", "probes": [
+        { "mutation": "break label 'Descanso' -> 'Pausa'", "outcome": "killed", "killedBy": "src/ui/present.spec.ts" }
+      ] },
+      { "file": "src/main.ts", "status": "probed", "probes": [
+        { "mutation": "dropped beeper.cancel() after reset/confirm", "outcome": "survived" }
+      ] },
+      { "file": "src/ui/screen.ts", "status": "probed", "probes": [
+        { "mutation": "announce queue threshold > 1 -> > 99", "outcome": "survived" }
+      ] },
+      { "file": "index.html", "status": "not-applicable", "reason": "no-mutable-logic", "note": "static markup; no script logic" },
+      { "file": "src/styles/app.css", "status": "not-applicable", "reason": "no-mutable-logic", "note": "stylesheet" },
+      { "file": "src/styles/tokens.css", "status": "not-applicable", "reason": "no-mutable-logic", "note": "custom-property declarations mirrored against the JSON by tokens.spec.ts" },
+      { "file": "docs/design-tokens.json", "status": "not-applicable", "reason": "no-mutable-logic", "note": "token data" },
+      { "file": "docs/personas.md", "status": "not-applicable", "reason": "no-mutable-logic", "note": "documentation" },
+      { "file": "docs/prds/pomodoro-timer-2026-12-14.md", "status": "not-applicable", "reason": "no-mutable-logic", "note": "PRD document (PD9 added)" },
+      { "file": "package.json", "status": "not-applicable", "reason": "no-mutable-logic", "note": "manifest; dependency list checked against the PRD" },
+      { "file": "package-lock.json", "status": "not-applicable", "reason": "generated", "note": "npm lockfile" },
+      { "file": "eslint.config.js", "status": "not-applicable", "reason": "no-mutable-logic", "note": "declarative lint config" },
+      { "file": "vite.config.ts", "status": "not-applicable", "reason": "no-mutable-logic", "note": "declarative build/test config" },
+      { "file": "tsconfig.json", "status": "not-applicable", "reason": "no-mutable-logic", "note": "compiler config" },
+      { "file": "harness.config.yml", "status": "not-applicable", "reason": "no-mutable-logic", "note": "tool config: design_tokens.scan_exclude" },
+      { "file": ".gitignore", "status": "not-applicable", "reason": "no-mutable-logic", "note": "adds dist/" }
+    ]
+  },
+  "passes": [
+    { "name": "senior-review", "outcome": "none", "examined": [".gitignore", "docs/design-tokens.json", "docs/personas.md", "docs/prds/pomodoro-timer-2026-12-14.md", "eslint.config.js", "harness.config.yml", "index.html", "package-lock.json", "package.json", "src/audio/beep.ts", "src/core/format.ts", "src/core/pomodoro.ts", "src/core/presets.ts", "src/main.ts", "src/styles/app.css", "src/styles/tokens.css", "src/ui/announce.ts", "src/ui/focus.ts", "src/ui/labels.ts", "src/ui/present.ts", "src/ui/preset-view.ts", "src/ui/screen.ts", "tsconfig.json", "vite.config.ts"] },
+    { "name": "security-review", "outcome": "none", "examined": [".gitignore", "docs/design-tokens.json", "docs/personas.md", "docs/prds/pomodoro-timer-2026-12-14.md", "eslint.config.js", "harness.config.yml", "index.html", "package-lock.json", "package.json", "src/audio/beep.ts", "src/core/format.ts", "src/core/pomodoro.ts", "src/core/presets.ts", "src/main.ts", "src/styles/app.css", "src/styles/tokens.css", "src/ui/announce.ts", "src/ui/focus.ts", "src/ui/labels.ts", "src/ui/present.ts", "src/ui/preset-view.ts", "src/ui/screen.ts", "tsconfig.json", "vite.config.ts"] },
+    { "name": "silent-failure-hunter", "outcome": "none", "examined": [".gitignore", "docs/design-tokens.json", "docs/personas.md", "docs/prds/pomodoro-timer-2026-12-14.md", "eslint.config.js", "harness.config.yml", "index.html", "package-lock.json", "package.json", "src/audio/beep.ts", "src/core/format.ts", "src/core/pomodoro.ts", "src/core/presets.ts", "src/main.ts", "src/styles/app.css", "src/styles/tokens.css", "src/ui/announce.ts", "src/ui/focus.ts", "src/ui/labels.ts", "src/ui/present.ts", "src/ui/preset-view.ts", "src/ui/screen.ts", "tsconfig.json", "vite.config.ts"] },
+    { "name": "test-gap-report", "outcome": "none", "examined": [".gitignore", "docs/design-tokens.json", "docs/personas.md", "docs/prds/pomodoro-timer-2026-12-14.md", "eslint.config.js", "harness.config.yml", "index.html", "package-lock.json", "package.json", "src/audio/beep.ts", "src/core/format.ts", "src/core/pomodoro.ts", "src/core/presets.ts", "src/main.ts", "src/styles/app.css", "src/styles/tokens.css", "src/ui/announce.ts", "src/ui/focus.ts", "src/ui/labels.ts", "src/ui/present.ts", "src/ui/preset-view.ts", "src/ui/screen.ts", "tsconfig.json", "vite.config.ts"] }
+  ],
+  "external_effects": {
+    "outcome": "none",
+    "reason": "new app in a repo that had no app code; nothing published or consumed changes, and harness.config.yml gains an additive tool setting only"
+  }
+}
