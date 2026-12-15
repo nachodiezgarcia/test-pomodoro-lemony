@@ -1,6 +1,6 @@
 /*
  * Pomodoro — one column, dark, one strong gesture: the huge time (ui-handoff §2).
- * Every value comes from tokens.css. No transitions or animations anywhere (§8).
+ * Every value comes from tokens.css. One transition only: the preset hover (PD12, §8).
  * Control strokes reuse the ring stroke (--space-ring-width) so borders and the
  * focus ring read as one family.
  */
@@ -21,16 +21,98 @@ html {
 body {
   margin: 0;
   min-height: 100svh;
-  background: var(--color-surface-work);
+  background: var(--illustration-fallback);
   color: var(--color-text-strong);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-body);
   line-height: 1.4;
 }
 
-/* Break segments switch the whole colour system, instantly (§2: variance = medium). */
-body[data-surface='break'] {
-  background: var(--color-surface-break);
+/* The illustration (PD1, PD7): a layer of its own, fixed to the viewport so it stays put
+ * while the app scrolls over it — iOS Safari ignores background-attachment: fixed, and
+ * inset: 0 keeps it from resizing when the mobile toolbar collapses (ui-handoff §7).
+ * The fallback colour shows while the image loads or if it fails. */
+.illustration {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--illustration-image) var(--illustration-position) / cover no-repeat, var(--illustration-fallback);
+}
+
+/* Break (PD3): a soft, cool blue-grey veil over the whole illustration, its fallback colour
+ * included, so a break reads as one while the image loads. Plain alpha, no blend mode;
+ * it switches instantly with the segment and stays while paused (PD6). */
+body[data-surface='break'] .illustration {
+  background: linear-gradient(var(--illustration-veil-break), var(--illustration-veil-break)), var(--illustration-image) var(--illustration-position) / cover no-repeat, var(--illustration-fallback);
+}
+
+/* Meteors (PD13): crystals cut out of the illustration that fall in a break. Between the
+ * veil and the app column; decoration, outside the accessibility tree. Each meteor is
+ * placed by script (src/ui/meteor-layer.ts), its size from the --meteor-size-* tokens. */
+.meteors {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The wrapper only moves; the body inside turns. The shadow sits on the wrapper, so it
+ * keeps falling down while the crystal spins. */
+.meteor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  filter: drop-shadow(var(--meteor-shadow));
+}
+
+/* Grabbed by its oval (the shape the physics uses), not the sprite's corners. */
+.meteor__body {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.meteor[data-held] .meteor__body {
+  cursor: grabbing;
+}
+
+.meteor__body img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The puff (PD13): when Trabajo resumes, each crystal bursts into a little cloud of dust
+ * in its own colours that drifts out and fades. Its start point, drift (--dust-dx/-dy),
+ * size and colour are set per grain by script. */
+.meteor-dust {
+  position: absolute;
+  width: var(--meteor-dust-size);
+  height: var(--meteor-dust-size);
+  border-radius: 50%;
+  animation: meteor-dust var(--meteor-dust-duration) var(--meteor-dust-easing) forwards;
+}
+
+@keyframes meteor-dust {
+  from {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  /* Most of the drift happens early; the cloud stays visible until it has spread. */
+  50% {
+    transform: translate(calc(-50% + var(--dust-dx) * 0.75), calc(-50% + var(--dust-dy) * 0.75)) scale(0.8);
+    opacity: 0.85;
+  }
+  to {
+    transform: translate(calc(-50% + var(--dust-dx)), calc(-50% + var(--dust-dy))) scale(0.3);
+    opacity: 0;
+  }
 }
 
 .visually-hidden {
@@ -48,6 +130,11 @@ body[data-surface='break'] {
 /* ---------- Layout ---------- */
 
 .app {
+  /* Above the meteor layer (PD13). Its empty space lets the pointer through to the
+   * meteors; the controls and the text take it back (below). */
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -55,6 +142,10 @@ body[data-surface='break'] {
   justify-content: center;
   gap: var(--space-xl);
   padding: var(--space-xl) var(--space-md);
+}
+
+.app :is(.segment, .time, .counter, .btn, .presets) {
+  pointer-events: auto;
 }
 
 .timer {
@@ -73,6 +164,8 @@ body[data-surface='break'] {
   letter-spacing: var(--segment-label-tracking);
   text-transform: uppercase;
   color: var(--segment-label-color-work);
+  /* Text on the drawing: a tight dark shadow hugging the glyphs (PD11). */
+  text-shadow: var(--text-shadow-small);
 }
 
 body[data-surface='break'] .segment {
@@ -98,14 +191,20 @@ body[data-paused] .segment__name {
   letter-spacing: var(--timer-tracking);
   line-height: 1;
   color: var(--timer-color-work);
+  /* The diffuse dark legibility shadow first, so it paints on top near the digits (PD11);
+   * the soft bloom reaches past it, like the mockup's (PD5, changed after design review). */
+  text-shadow: var(--text-shadow-display), var(--timer-halo-work);
 }
 
 body[data-surface='break'] .time {
   color: var(--timer-color-break);
+  text-shadow: var(--text-shadow-display), var(--timer-halo-break);
 }
 
+/* Paused: «se apaga la luz» — grey and no halo, only the dark shadow (PD6, PD11). */
 body[data-paused] .time {
   color: var(--timer-color-paused);
+  text-shadow: var(--text-shadow-display);
 }
 
 /* ---------- Counter + cycle marks ---------- */
@@ -116,12 +215,15 @@ body[data-paused] .time {
   gap: var(--space-sm);
   margin: var(--space-sm) 0 0;
   color: var(--color-text-muted);
+  text-shadow: var(--text-shadow-small);
 }
 
+/* The marks are borders and fills, not text: a drop shadow edges them the same way. */
 .marks {
   display: inline-flex;
   gap: var(--space-xs);
   color: var(--cycle-mark-color);
+  filter: drop-shadow(var(--counter-mark-shadow));
 }
 
 /* Filled vs empty is border + fill. The forced palette repaints backgrounds,
@@ -160,7 +262,8 @@ body[data-paused] .time {
   padding: 0 var(--space-sm);
   border: var(--space-ring-width) solid var(--button-secondary-border);
   border-radius: var(--button-radius);
-  background: transparent;
+  /* A near-opaque panel, so the label never sits on the drawing (PD4). */
+  background: var(--button-outline-bg);
   color: var(--button-secondary-fg);
   font: inherit;
   font-size: var(--button-font-size);
@@ -178,11 +281,19 @@ body[data-paused] .time {
   border-color: var(--button-outline-border-hover);
 }
 
+/* Break overrides sit in :where() so they beat only the outline rule they replace,
+ * never the primary's fill or the disabled state (same specificity, later wins). */
+:where(body[data-surface='break']) .btn {
+  background: var(--button-outline-bg-break);
+}
+
+/* Pressed: the panel goes opaque and lighter, the border strong (ui-handoff §5). */
 .btn:active:not(:disabled) {
+  border-color: var(--button-outline-border-pressed);
   background: var(--button-outline-bg-pressed);
 }
 
-body[data-surface='break'] .btn:active:not(:disabled) {
+:where(body[data-surface='break']) .btn:active:not(:disabled) {
   background: var(--button-outline-bg-pressed-break);
 }
 
@@ -202,6 +313,16 @@ body[data-surface='break'] .btn:active:not(:disabled) {
   background: var(--button-primary-bg-pressed);
 }
 
+/* Empezar, when stopped, glows (PD5); resume and disabled are other variants and stay
+ * dark (PD6). Scoped to the controls: the dialog's primary is not «what is active». */
+.controls .btn[data-variant='primary'] {
+  box-shadow: var(--button-primary-glow);
+}
+
+.controls .btn[data-variant='primary']:focus-visible {
+  box-shadow: var(--focus-ring-edge), var(--button-primary-glow);
+}
+
 .btn[data-variant='resume'] {
   border-color: var(--button-resume-border);
   color: var(--button-resume-fg);
@@ -214,15 +335,22 @@ body[data-surface='break'] .btn:active:not(:disabled) {
 /* Disabled keeps a visible border so the button still reads as there (PD2). */
 .btn:disabled {
   border-color: var(--button-disabled-border);
-  background: transparent;
+  background: var(--button-outline-bg);
   color: var(--button-disabled-fg);
   cursor: default;
 }
 
-/* The ring sits off the button, over the background, never over the yellow fill (§5). */
+:where(body[data-surface='break']) .btn:disabled {
+  background: var(--button-outline-bg-break);
+}
+
+/* The ring sits off the button, over the background, never over the yellow fill (§5).
+ * Two-tone: the yellow ring on a dark edge, so the illustration's golds can't swallow
+ * it (the shadow fills the offset gap and reaches past the ring). */
 .btn:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--focus-ring-edge);
 }
 
 /* ---------- Presets (PD6) ---------- */
@@ -245,24 +373,69 @@ body[data-surface='break'] .btn:active:not(:disabled) {
   padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--preset-row-border);
   border-radius: var(--preset-radius);
-  background: transparent;
+  background: var(--preset-row-bg);
   color: var(--preset-title-fg);
   font: inherit;
   text-align: left;
   cursor: pointer;
+  /* The app's only motion (PD12): the hover fill eases in and out; the change to chosen
+   * rides the same curve, its glow included. */
+  transition: background-color var(--preset-hover-duration) var(--preset-hover-easing), border-color var(--preset-hover-duration) var(--preset-hover-easing), color var(--preset-hover-duration) var(--preset-hover-easing), box-shadow var(--preset-hover-duration) var(--preset-hover-easing);
 }
 
-.preset:hover:not([aria-pressed='true']) {
+.preset:hover:not([aria-pressed='true']):not(:active) {
   border-color: var(--preset-row-border-hover);
 }
 
 .preset[aria-pressed='true'] {
   border-color: var(--preset-row-border-selected);
+  box-shadow: var(--preset-row-glow-selected);
+}
+
+:where(body[data-surface='break']) .preset {
+  background: var(--preset-row-bg-break);
+}
+
+/* Hover on a not-chosen row: a wash of the accent yellow, a little translucent, with the
+ * text turning dark ink (after the break panel, which it replaces; in :where() so the
+ * pressed fills below still win). The chosen row keeps still. */
+.preset:where(:hover:not([aria-pressed='true']):not(:active)) {
+  background-color: var(--preset-row-bg-hover);
+  color: var(--preset-title-fg-hover);
+}
+
+.preset:hover:not([aria-pressed='true']):not(:active) .preset__circle {
+  border-color: var(--preset-circle-border-hover);
+  color: var(--preset-circle-fg-hover);
+}
+
+.preset:hover:not([aria-pressed='true']):not(:active) .preset__desc {
+  color: var(--preset-description-fg-hover);
+}
+
+.preset:hover:not([aria-pressed='true']):not(:active) .preset__title {
+  text-decoration-color: var(--preset-title-underline-hover);
+}
+
+.preset:active {
+  border-color: var(--preset-row-border-pressed);
+  background: var(--preset-row-bg-pressed);
+  /* A press shows at once, not 300 ms into a fade. */
+  transition: none;
+}
+
+:where(body[data-surface='break']) .preset:active {
+  background: var(--preset-row-bg-pressed-break);
 }
 
 .preset:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--focus-ring-edge);
+}
+
+.preset[aria-pressed='true']:focus-visible {
+  box-shadow: var(--focus-ring-edge), var(--preset-row-glow-selected);
 }
 
 .preset__circle {
@@ -277,6 +450,7 @@ body[data-surface='break'] .btn:active:not(:disabled) {
   font-size: var(--preset-circle-text-size);
   font-weight: var(--preset-circle-text-weight);
   font-variant-numeric: tabular-nums;
+  transition: background-color var(--preset-hover-duration) var(--preset-hover-easing), border-color var(--preset-hover-duration) var(--preset-hover-easing), color var(--preset-hover-duration) var(--preset-hover-easing);
 }
 
 .preset[aria-pressed='true'] .preset__circle {
@@ -299,11 +473,28 @@ body[data-surface='break'] .btn:active:not(:disabled) {
   text-decoration-color: var(--preset-title-underline);
   text-decoration-thickness: var(--space-ring-width);
   text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--preset-hover-duration) var(--preset-hover-easing);
 }
 
 .preset__desc {
   color: var(--preset-description-fg);
   font-size: var(--preset-description-size);
+  transition: color var(--preset-hover-duration) var(--preset-hover-easing);
+}
+
+/* Reduced motion: the hover and the change to chosen switch instantly (PD12); the meteors
+ * appear already resting and go without a puff (PD13; the script skips the dust too). */
+@media (prefers-reduced-motion: reduce) {
+  .preset,
+  .preset__circle,
+  .preset__title,
+  .preset__desc {
+    transition: none;
+  }
+
+  .meteor-dust {
+    display: none;
+  }
 }
 
 /* ---------- Confirmation dialog (PD7) ---------- */
@@ -317,6 +508,7 @@ body[data-surface='break'] .btn:active:not(:disabled) {
   border-radius: var(--dialog-radius);
   background: var(--dialog-bg);
   color: var(--dialog-title-fg);
+  box-shadow: var(--dialog-shadow);
 }
 
 body[data-surface='break'] .dialog {
@@ -352,6 +544,22 @@ body[data-surface='break'] .dialog {
 /* ---------- Forced colours (Windows high contrast, §9) ---------- */
 
 @media (forced-colors: active) {
+  /* Browsers keep url() images in forced colours: drop the illustration, so the
+   * app reads as plain system colours (ui-handoff §9). */
+  .illustration {
+    display: none;
+  }
+
+  /* The meteors are part of the drawing: gone with it (PD13). */
+  .meteors {
+    display: none;
+  }
+
+  /* Text shadows are dropped by the browser; a filter is not (§9). */
+  .marks {
+    filter: none;
+  }
+
   .btn {
     border-color: ButtonText;
   }
@@ -368,6 +576,18 @@ body[data-surface='break'] .dialog {
 
   .preset {
     border-color: ButtonText;
+  }
+
+  /* No translucent fill and no motion: task #1's hover, in system colours (PD12). */
+  .preset:where(:hover:not([aria-pressed='true']):not(:active)) {
+    background-color: Canvas;
+  }
+
+  .preset,
+  .preset__circle,
+  .preset__title,
+  .preset__desc {
+    transition: none;
   }
 
   /* The chosen preset can't rely on the circle's fill either. */

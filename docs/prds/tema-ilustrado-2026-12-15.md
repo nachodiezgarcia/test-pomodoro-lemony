@@ -42,7 +42,7 @@ sombras incluidos, es un token); `src/styles/app.css` solo usa `var(--…)`.
     `ls -la` → 201 722 bytes.
 - **PD2 — Alcance**: el tema ilustrado sustituye al tema oscuro liso; la app tiene una sola
   apariencia — porque así hay menos código y menos casos que probar, y nada se guarda.
-- **PD3 — Descanso**: la misma ilustración con un velo azul frío encima; el tiempo en blanco
+- **PD3 — Descanso**: la misma ilustración con un velo azul frío encima (suavizado por el requester durante la implementación: un toque frío sutil, no un azul fuerte); el tiempo en blanco
   con halo cian; la etiqueta del tramo en amarillo — porque sigue la idea del fondo azulado
   actual y se nota de un vistazo.
 - **PD4 — Paneles y legibilidad**: preajustes, botones y diálogo en paneles oscuros casi
@@ -116,3 +116,50 @@ None.
   pone ninguno; la imagen queda sola bajo el título — decided by the requester at the gate of
   task #4 ("no lo pongas, no hace falta"); discarded: el pie «Tema ilustrado de la app. La
   ilustración de fondo está generada con IA.». Supersedes the caption part of PD8.
+
+## Decisions from implementation
+
+- **PD10 — Panel de descanso**: el panel de descanso se basa en `night-900` al 92 % (casi
+  negro con un toque azul, como los paneles de la maqueta) y el pulsado de descanso es
+  `night-800` opaco; el borde de siempre — decided by the requester at discovery D001 of
+  task #4; discarded: panel sobre `night-800` al 96 %, y un borde más claro solo en el
+  descanso.
+- **PD11 — Sin oscurecido central**: se quita la mancha oscura del centro (supersedes the
+  central darkening of PD4); en su lugar, el tiempo, la etiqueta y el contador llevan una
+  sombra oscura fina pegada a las letras, que los hace legibles sobre cualquier parte de la
+  ilustración, y el separador queda sobre el dibujo. Los paneles de PD4 no cambian —
+  decided by the requester during the implementation of task #4 («es un pegote en el
+  centro»); discarded: suavizar mucho el oscurecido, y quitarlo sin sombra en el texto.
+- **PD12 — Transición en los preajustes**: al pasar el ratón por un preajuste no elegido, su
+  fondo cambia de forma suave (transición algo lenta, con aceleración y frenada) al amarillo
+  del seleccionado pero translúcido; al pulsarlo pasa al estilo de seleccionado actual; al
+  salir el ratón vuelve suave a su estado normal. Es la única animación de la app y
+  sustituye, solo para esto, el «sin animaciones» — decided by the requester during the
+  implementation of task #4; discarded: el cambio instantáneo de la tarea #1. Con
+  «reducir movimiento» activado en el sistema, el cambio es instantáneo (agent-decided, the
+  requester delegated the details). Tuned by the requester after seeing it: the fill is our
+  amarillo luminoso (casi opaco) y el texto pasa a oscuro con la misma transición, más calmada
+  y lenta (unos 0,6 s).
+- **PD13 — Meteoros en el descanso**: cuando acaba un tramo de Trabajo y empieza un descanso
+  (corto o largo), caen meteoros: cristales recortados de la propia ilustración de fondo.
+  Entran por arriba en diagonal, unos de izquierda a derecha y otros de derecha a izquierda,
+  con física a velocidad real (gravedad, giro, rebote en los bordes y entre ellos) y se
+  quedan en el suelo de la pantalla. Durante el descanso el usuario puede cogerlos,
+  arrastrarlos, girarlos y lanzarlos (ratón y dedo). Cuando el descanso termina y empieza el
+  Trabajo, cada meteoro hace «puff»: se deshace en una nube de polvo que se desvanece poco
+  después — decided by the requester during the implementation of task #4 («meterlo en esta
+  tarea»); discarded: hacerlo como tarea aparte. Details agent-decided (the requester
+  delegated them):
+  - Entre 5 y 7 meteoros, de varios tamaños, recortados como imágenes con transparencia en
+    `public/` a partir de `fondo-pomodoro.webp`; el fondo no cambia.
+  - Sin dependencias nuevas: la física es código propio (requisito de la tarea #1).
+  - Solo cuando un descanso empieza al acabar un Trabajo; no al cargar, ni al elegir otro
+    preajuste, ni al reiniciar. Pausar o reiniciar el descanso no los quita; el puff llega
+    solo cuando empieza el Trabajo siguiente (por tiempo o por un cambio de preajuste que
+    termine el descanso).
+  - Son decoración: ocultos al lector de pantalla, sin foco de teclado; nunca tapan un
+    control de la app (los paneles quedan por encima y los clics sobre ellos van a la app).
+  - Con «reducir movimiento»: aparecen ya posados en el suelo, sin caída, se pueden mover, y
+    desaparecen sin puff. En alto contraste no aparecen.
+  - Con la pestaña oculta la simulación espera y sigue al volver.
+  - Esta animación también es una excepción a «sin animaciones», como PD12.
