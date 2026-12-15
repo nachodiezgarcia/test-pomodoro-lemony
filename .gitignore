@@ -18,3 +18,4 @@ node_modules/
 /harness.config.schema.json.displaced
 /harness.config.schema.json.displaced.[0-9]*
 # END lemony
+dist/

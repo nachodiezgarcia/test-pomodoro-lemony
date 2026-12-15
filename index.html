@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Pomodoro</title>
+  </head>
+  <body data-surface="work">
+    <main class="app">
+      <h1 class="visually-hidden">Pomodoro</h1>
+
+      <section class="timer" aria-label="Temporizador">
+        <p class="segment">
+          <span class="segment__name" data-ref="segment-name">Trabajo</span>
+          <span class="segment__paused" data-ref="segment-paused" hidden
+            ><span aria-hidden="true"> · </span>En pausa</span
+          >
+        </p>
+
+        <p class="time" data-ref="time">25:00</p>
+
+        <p class="counter">
+          <span class="marks" aria-hidden="true" data-ref="marks">
+            <span class="mark"></span><span class="mark"></span><span class="mark"></span
+            ><span class="mark"></span>
+          </span>
+          <span aria-hidden="true" data-ref="counter-text">0 pomodoros</span>
+          <span class="visually-hidden" data-ref="counter-label"
+            >Llevas 0 de 4 para el descanso largo · 0 pomodoros</span
+          >
+        </p>
+
+        <div class="controls">
+          <button type="button" class="btn" data-control="start" data-variant="primary">
+            Empezar
+          </button>
+          <button type="button" class="btn" data-control="pause" disabled>Pausar</button>
+          <button type="button" class="btn" data-control="reset">Reiniciar</button>
+        </div>
+      </section>
+
+      <div
+        class="presets"
+        role="group"
+        aria-label="Duración de los tramos"
+        data-ref="presets"
+      ></div>
+
+      <div class="visually-hidden" aria-live="polite" data-ref="announcer"></div>
+    </main>
+
+    <dialog
+      class="dialog"
+      data-ref="confirm"
+      aria-labelledby="confirm-title"
+      aria-describedby="confirm-body"
+    >
+      <h2 class="dialog__title" id="confirm-title">¿Seguro que quieres finalizar el tramo?</h2>
+      <p class="dialog__body" id="confirm-body">
+        El tramo vuelve al inicio con la nueva duración y se queda parado.
+      </p>
+      <div class="dialog__actions">
+        <button type="button" class="btn" data-variant="primary" data-ref="confirm-ok">
+          Finalizar tramo
+        </button>
+        <button type="button" class="btn" data-ref="confirm-cancel" autofocus>Cancelar</button>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
