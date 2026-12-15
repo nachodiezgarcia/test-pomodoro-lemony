@@ -6,8 +6,6 @@
  */
 :root {
   /* semantic · color */
-  --color-surface-work: #0f0f10;
-  --color-surface-break: #0c1a26;
   --color-accent: #ffd60a;
   --color-text-strong: #f2f2f2;
   --color-text-muted: #b0b0b0;
@@ -17,10 +15,30 @@
   --color-focus-ring: #ffd60a;
   --color-accent-hover: #ffe24d;
   --color-accent-pressed: #e6bf00;
-  --color-surface-raised: #1c1c20;
-  --color-surface-raised-break: #16283a;
   --color-divider: #4a4a4a;
   --color-backdrop: #000000b3;
+  --color-illustration-fallback: #4a285d;
+  --color-panel: #1c1c20eb;
+  --color-panel-break: #0c1a26eb;
+  --color-panel-pressed: #2a2a30;
+  --color-panel-pressed-break: #16283a;
+  --color-text-shadow: #000000cc;
+  --color-focus-ring-edge: #0f0f10;
+  --color-veil-break: #3d6e9459;
+  --color-halo-work: #ffd60a80;
+  --color-halo-break: #5ce1e680;
+  --color-glow: #ffd60a80;
+  --color-shadow: #000000b3;
+  --color-accent-wash: #ffd60ad9;
+  --color-crystal-gold: #e9a53c;
+  --color-crystal-red: #d8434f;
+  --color-crystal-outline: #8d2428;
+  --color-crystal-cyan: #5fa8da;
+  --color-crystal-plum: #65184f;
+  --color-halo-work-outer: #ffd60a66;
+  --color-halo-break-outer: #5ce1e666;
+  --color-text-shadow-soft: #00000099;
+  --color-text-shadow-faint: #0000004d;
 
   /* semantic · font */
   --font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -40,6 +58,12 @@
   --space-ring-offset: 2px;
   --space-ring-width: 2px;
 
+  /* semantic · motion — the preset hover (PD12) and the meteor dust (PD13) */
+  --motion-duration-slow: 600ms;
+  --motion-ease-in-out: cubic-bezier(0.37, 0, 0.63, 1);
+  --motion-duration-puff: 1000ms;
+  --motion-ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+
   /* semantic · radius */
   --radius-control: 6px;
   --radius-round: 9999px;
@@ -54,6 +78,9 @@
   --timer-size-fluid: min(26vw, 38vh);
   --timer-size-max: 14rem;
   --timer-tracking: -0.03em;
+  /* halos — a soft bloom, inner + outer: offsetX offsetY blur color (text-shadow takes no spread) */
+  --timer-halo-work: 0px 0px 0.15em #ffd60a80, 0px 0px 0.35em #ffd60a66;
+  --timer-halo-break: 0px 0px 0.15em #5ce1e680, 0px 0px 0.35em #5ce1e666;
 
   /* component · segment-label */
   --segment-label-color-work: var(--color-text-muted);
@@ -78,8 +105,12 @@
   --button-resume-fg: var(--color-accent);
   --button-resume-border: var(--color-accent);
   --button-outline-border-hover: var(--color-text-strong);
-  --button-outline-bg-pressed: var(--color-surface-raised);
-  --button-outline-bg-pressed-break: var(--color-surface-raised-break);
+  --button-outline-bg: var(--color-panel);
+  --button-outline-bg-break: var(--color-panel-break);
+  --button-outline-bg-pressed: var(--color-panel-pressed);
+  --button-outline-bg-pressed-break: var(--color-panel-pressed-break);
+  --button-outline-border-pressed: var(--color-text-strong);
+  --button-primary-glow: 0px 0px 28px 4px #ffd60a80;
 
   /* component · cycle-mark */
   --cycle-mark-size: 12px;
@@ -89,6 +120,8 @@
   --focus-ring-color: var(--color-focus-ring);
   --focus-ring-width: var(--space-ring-width);
   --focus-ring-offset: var(--space-ring-offset);
+  /* offsetX offsetY blur spread color; spread = offset + width + a 2px dark edge */
+  --focus-ring-edge: 0px 0px 0px 6px #0f0f10;
 
   /* component · preset */
   --preset-circle-size: 76px;
@@ -97,7 +130,7 @@
   --preset-circle-selected-bg: var(--color-accent);
   --preset-circle-selected-fg: var(--color-on-accent);
   --preset-row-border: var(--color-divider);
-  --preset-row-border-hover: var(--color-border);
+  --preset-row-border-hover: var(--color-accent);
   --preset-row-border-selected: var(--color-accent);
   --preset-title-fg: var(--color-text-strong);
   --preset-title-underline: var(--color-accent);
@@ -108,12 +141,26 @@
   --preset-circle-text-size: var(--font-size-label);
   --preset-circle-text-weight: 800;
   --preset-list-max-width: 440px;
+  --preset-row-bg: var(--color-panel);
+  --preset-row-bg-break: var(--color-panel-break);
+  --preset-row-bg-pressed: var(--color-panel-pressed);
+  --preset-row-bg-pressed-break: var(--color-panel-pressed-break);
+  --preset-row-border-pressed: var(--color-text-strong);
+  --preset-row-glow-selected: 0px 0px 28px 4px #ffd60a80;
+  --preset-row-bg-hover: var(--color-accent-wash);
+  --preset-circle-border-hover: var(--color-on-accent);
+  --preset-title-underline-hover: var(--color-on-accent);
+  --preset-circle-fg-hover: var(--color-on-accent);
+  --preset-title-fg-hover: var(--color-on-accent);
+  --preset-description-fg-hover: var(--color-on-accent);
+  --preset-hover-duration: var(--motion-duration-slow);
+  --preset-hover-easing: var(--motion-ease-in-out);
 
   /* component · dialog */
-  --dialog-bg: var(--color-surface-raised);
+  --dialog-bg: var(--color-panel);
   --dialog-title-fg: var(--color-text-strong);
   --dialog-body-fg: var(--color-text-muted);
-  --dialog-bg-break: var(--color-surface-raised-break);
+  --dialog-bg-break: var(--color-panel-break);
   --dialog-backdrop: var(--color-backdrop);
   --dialog-padding: var(--space-lg);
   --dialog-gap: var(--space-md);
@@ -121,4 +168,32 @@
   --dialog-max-width: 440px;
   --dialog-title-size: var(--font-size-title);
   --dialog-title-weight: var(--font-weight-strong);
+  --dialog-shadow: 0px 12px 32px 0px #000000b3;
+
+  /* component · illustration */
+  --illustration-image: url(/fondo-pomodoro.webp);
+  --illustration-position: 51% 50%;
+  --illustration-fallback: var(--color-illustration-fallback);
+  --illustration-veil-break: var(--color-veil-break);
+
+  /* component · text-shadow — dark shadows behind text on the drawing (PD11); the display one is diffuse */
+  --text-shadow-small: 0px 0px 2px #000000cc, 0px 0px 2px #000000cc, 0px 0px 4px #000000cc, 0px 0px 8px #000000cc;
+  --text-shadow-display: 0px 0px 0.05em #00000099, 0px 0px 0.16em #0000004d;
+
+  /* component · counter */
+  --counter-mark-shadow: 0px 0px 2px #000000cc;
+
+  /* component · meteor — crystals that fall in a break (PD13); a size is the sprite's longest side */
+  --meteor-size-lg: 120px;
+  --meteor-size-md: 84px;
+  --meteor-size-sm: 56px;
+  --meteor-shadow: 0px 6px 8px #000000b3;
+  --meteor-dust-gold: var(--color-crystal-gold);
+  --meteor-dust-red: var(--color-crystal-red);
+  --meteor-dust-outline: var(--color-crystal-outline);
+  --meteor-dust-cyan: var(--color-crystal-cyan);
+  --meteor-dust-plum: var(--color-crystal-plum);
+  --meteor-dust-size: 12px;
+  --meteor-dust-duration: var(--motion-duration-puff);
+  --meteor-dust-easing: var(--motion-ease-out);
 }

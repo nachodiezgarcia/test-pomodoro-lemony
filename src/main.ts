@@ -1,12 +1,14 @@
 import './styles/tokens.css';
 import './styles/app.css';
 import { Beeper } from './audio/beep';
-import { Pomodoro } from './core/pomodoro';
+import { meteorCue } from './core/meteors';
+import { Pomodoro, type Segment } from './core/pomodoro';
 import { presetById } from './core/presets';
 import { actionMessage, minuteWarning, segmentStartMessage } from './ui/announce';
 import type { ControlId } from './ui/focus';
 import { presetAnnouncement, presetItems } from './ui/preset-view';
 import { present } from './ui/present';
+import { MeteorLayer } from './ui/meteor-layer';
 import { Screen } from './ui/screen';
 
 const TICK_MS = 250;
@@ -14,6 +16,7 @@ const TICK_MS = 250;
 const pomodoro = new Pomodoro(Date.now);
 const screen = new Screen();
 const beeper = new Beeper(() => new AudioContext(), Date.now);
+const meteors = new MeteorLayer(document.querySelector<HTMLElement>('.meteors')!);
 
 /** Schedule the beep for the end of the running segment. */
 function scheduleBeep() {
@@ -23,6 +26,8 @@ function scheduleBeep() {
 
 /** Remaining time at the previous tick, to detect minute crossings. */
 let previousRemainingMs: number | null = null;
+/** Segment at the previous update, to cue the meteors (PD13); null before the first. */
+let previousSegment: Segment | null = null;
 
 function update() {
   const started = pomodoro.tick();
@@ -36,6 +41,12 @@ function update() {
     if (warning) screen.announce(warning);
   }
   previousRemainingMs = snapshot.remainingMs;
+  // Why: comparing segments between updates also catches the change that happens inside
+  // reset() or confirmPreset(); after a long jump only the final segment counts.
+  const cue = meteorCue(previousSegment, snapshot.segment);
+  if (cue === 'fall') meteors.fall();
+  if (cue === 'puff') meteors.puff();
+  previousSegment = snapshot.segment;
 
   const view = present(snapshot);
   screen.render(view);

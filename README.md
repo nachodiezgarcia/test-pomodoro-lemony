@@ -2,8 +2,6 @@
 
 ![Temporizador Pomodoro con fondo ilustrado en magenta y violeta, con cristales dorados y cian](docs/images/tema-ilustrado.png)
 
-<sub>Así se verá con el tema ilustrado, que está en preparación. La versión actual usa un fondo oscuro liso con acento amarillo. La ilustración de fondo está generada con IA.</sub>
-
 Temporizador Pomodoro de una sola página, hecho con Vite y TypeScript, sin framework.
 
 - **Ciclo:** 25 minutos de trabajo y 5 de descanso. Cada 4 pomodoros, un descanso largo de 15. Al acabar un tramo suenan tres pitidos y empieza solo el siguiente.
