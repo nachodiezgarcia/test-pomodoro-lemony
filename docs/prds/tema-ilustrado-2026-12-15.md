@@ -109,3 +109,10 @@ None.
 
 - [ ] Diseño detallado de la UI (`ui-handoff.md`, tokens nuevos) y crítica del UI Designer.
 - [ ] Hand off to the Planner (`write-plan`) to turn this PRD into the task's plan.
+
+## Decisions from the gate
+
+- **PD9 — Pie de foto del README**: se quita el pie de foto de la imagen del README y no se
+  pone ninguno; la imagen queda sola bajo el título — decided by the requester at the gate of
+  task #4 ("no lo pongas, no hace falta"); discarded: el pie «Tema ilustrado de la app. La
+  ilustración de fondo está generada con IA.». Supersedes the caption part of PD8.

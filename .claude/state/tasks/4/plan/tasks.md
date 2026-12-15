@@ -17,8 +17,8 @@ detrás. Lo que cambia según el estado:
 - **Empezar y el preajuste elegido** llevan un brillo amarillo suave.
 - **Alto contraste**: la ilustración, el velo y los brillos desaparecen y la app se ve como hasta ahora.
 
-El temporizador funciona exactamente igual, y sin animaciones. El pie de foto del README deja de
-decir que el tema está «en preparación».
+El temporizador funciona exactamente igual, y sin animaciones. En el README, la imagen de la
+maqueta se queda sin pie de foto.
 
 ## Before code
 
@@ -75,4 +75,4 @@ decir que el tema está «en preparación».
 ## Group 4 — Cierre _(barrido final y README; sin riesgo)_
 
 - [ ] T9 — Barrido de tokens: ningún token de la tarea #1 queda sin uso, ningún par de contraste apunta a uno retirado; `validate`, `contrast`, tests, lint, typecheck y build en verde; respects PD2.
-- [ ] T10 — Pie de foto del README: «Tema ilustrado de la app. La ilustración de fondo está generada con IA.»; la imagen y su texto alternativo no cambian; implements PD8.
+- [ ] T10 — Quita el pie de foto (`<sub>`) bajo la imagen del README y no pone ninguno; la imagen y su texto alternativo no cambian; implements PD9, respects PD8.
