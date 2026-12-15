@@ -16,7 +16,7 @@ Agent-decided calls: 26 shown, 0 changed
 
 ## Implementation (Implementer, all-at-once, auto-commit OFF — staged save-points)
 
-Status: fix-loop iteration 3 done — T12 (three beeps, D001/PD9) implemented and ticked, all gates green, all staged (auto-commit OFF, nothing committed). Next: Orchestrator → re-REVIEW.
+Status: design-review fix (forced-colours cycle marks) done, committed and pushed. Next: Orchestrator → re-REVIEW (UI Designer).
 
 ### Decision log
 - T1: deps installed exactly vite, typescript, vitest, eslint, @eslint/js, typescript-eslint (+ @lemoncode/lemony kept). Scripts dev/build/typecheck/test/lint; `build` = tsc --noEmit && vite build. Vitest env node, `passWithNoTests` so the empty project is green. `dist/` added to .gitignore. tsconfig strict + noUncheckedIndexedAccess.
@@ -156,3 +156,11 @@ Anchor 8ac0157bc37df7b3ea9f9956cf95ce88d6c048c4, staged diff; worktree == index 
 - Manual checks still owed by the human: three beeps (~0.8 s) at segment end incl. hidden tab; none after Pausar/Reiniciar before the end; dialog with keyboard + screen reader; forced colours; real phone.
 - awaiting human checkpoint (all-at-once, auto-commit off) — pre-gate APPROVE after D001/T12, ledger validated green.
 - checkpoint answer: ok (human) — all-at-once gate resolved.
+
+## Design-review fix — forced-colours cycle marks (Implementer)
+
+- Finding (UI Designer, REVIEW): with `forced-colors: active`, `.mark[data-filled]`'s `background: currentColor` is forced to Canvas, so filled and empty marks are the same ring (§5, §9 broken; the `app.css` comment claimed otherwise).
+- RED: rendered probe (vite preview + headless Chrome, CDP `Emulation.setEmulatedMedia` forced-colors active) — filled bg rgb(255,255,255) = body Canvas, border CanvasText, same as empty. New spec `src/styles/app.spec.ts` (reads `app.css?raw`, asserts the forced-colors block opts `.mark` out with `forced-color-adjust: none` + `border-color: CanvasText` and fills `.mark[data-filled]` with CanvasText) failed 2/2.
+- GREEN: added the rules inside `@media (forced-colors: active)` in `src/styles/app.css`; corrected the misleading comment on `.mark`. Rendered probe: light forced palette → filled black / empty transparent with black ring; dark forced palette (prefers-color-scheme dark) → filled white / empty ring; non-forced unchanged (accent fill). Screenshots checked visually. Probe note: the app re-renders the real marks every tick, so the probe adds filled clones the screen does not own.
+- Why a CSS-text spec: node env has no layout; the spec is a regression guard, the rendered probe is the proof.
+- Gates: build ✅ · typecheck ✅ · lint ✅ · vitest 170/170 (9 files) ✅ · npm audit 0 ✅ · `lemony design-tokens validate` ✅ 133 tokens, no hardcoded values · `contrast` ✅ 23 pairs.

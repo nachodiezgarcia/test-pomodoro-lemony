@@ -124,7 +124,8 @@ body[data-paused] .time {
   color: var(--cycle-mark-color);
 }
 
-/* Filled vs empty is border + fill in currentColor, so forced colours keep it (§9). */
+/* Filled vs empty is border + fill. The forced palette repaints backgrounds,
+ * currentColor included, so forced colours need their own rule (end of file, §9). */
 .mark {
   width: var(--cycle-mark-size);
   height: var(--cycle-mark-size);
@@ -378,5 +379,16 @@ body[data-surface='break'] .dialog {
   .preset[aria-pressed='true'] .preset__circle {
     border-style: double;
     border-width: calc(var(--space-ring-width) * 2);
+  }
+
+  /* Forcing would turn a filled mark's fill into Canvas, an empty ring like the
+   * rest: opt the marks out and paint them in system colours (§5, §9). */
+  .mark {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+
+  .mark[data-filled] {
+    background: CanvasText;
   }
 }
