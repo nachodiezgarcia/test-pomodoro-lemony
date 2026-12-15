@@ -16,7 +16,7 @@ Agent-decided calls: 26 shown, 0 changed
 
 ## Implementation (Implementer, all-at-once, auto-commit OFF — staged save-points)
 
-Status: design-review fix (forced-colours cycle marks) done, committed and pushed. Next: Orchestrator → re-REVIEW (UI Designer).
+Status: design-review fix 2 (forced-colours segment label) done, committed and pushed. Next: Orchestrator → re-REVIEW (UI Designer).
 
 ### Decision log
 - T1: deps installed exactly vite, typescript, vitest, eslint, @eslint/js, typescript-eslint (+ @lemoncode/lemony kept). Scripts dev/build/typecheck/test/lint; `build` = tsc --noEmit && vite build. Vitest env node, `passWithNoTests` so the empty project is green. `dist/` added to .gitignore. tsconfig strict + noUncheckedIndexedAccess.
@@ -164,3 +164,24 @@ Anchor 8ac0157bc37df7b3ea9f9956cf95ce88d6c048c4, staged diff; worktree == index 
 - GREEN: added the rules inside `@media (forced-colors: active)` in `src/styles/app.css`; corrected the misleading comment on `.mark`. Rendered probe: light forced palette → filled black / empty transparent with black ring; dark forced palette (prefers-color-scheme dark) → filled white / empty ring; non-forced unchanged (accent fill). Screenshots checked visually. Probe note: the app re-renders the real marks every tick, so the probe adds filled clones the screen does not own.
 - Why a CSS-text spec: node env has no layout; the spec is a regression guard, the rendered probe is the proof.
 - Gates: build ✅ · typecheck ✅ · lint ✅ · vitest 170/170 (9 files) ✅ · npm audit 0 ✅ · `lemony design-tokens validate` ✅ 133 tokens, no hardcoded values · `contrast` ✅ 23 pairs.
+
+## Review evidence — PR full pass (Reviewer, APPROVE, after the design-review fix)
+
+Head 302b30c, merge-base 8ac0157bc37df7b3ea9f9956cf95ce88d6c048c4; worktree clean before and after (probes restored by trap, no `.bak`).
+
+- Gates re-run: build ✅ · typecheck ✅ · lint ✅ · vitest 170/170 ✅ (9 files) · npm audit ✅ 0 · `lemony design-tokens validate` ✅ 133 tokens · `contrast` ✅ 23 pairs. `gates` undeclared → real-run floor.
+- Real run: `vite preview :4207` + headless Chrome over CDP: title Pomodoro, Trabajo 25:00, counter label, 3 preset toggles (classic pressed); Empezar → title `25:00 · Trabajo`, start disabled, pause enabled. Forced-colors emulation (light and dark forced palettes): filled mark bg = border = CanvasText, empty mark transparent with CanvasText ring; non-forced unchanged (accent fill).
+- Delta since the pre-gate APPROVE: `git diff 57cde67 302b30c` touches only `src/styles/app.css` (forced-colors `.mark` rules + corrected comment), new `src/styles/app.spec.ts`, progress.md. Other files' verdicts carried forward and re-asserted (all read whole again).
+- Hand probes: app.css drop `forced-color-adjust: none`, filled bg CanvasText→currentColor, border CanvasText→ButtonText — all killed by app.spec.ts; beep.ts drop `sinceEnd >= 0` — killed. Carried-forward survivors unchanged (LATE_GRACE_MS boundary, format clamp, focus PAIR.reset equivalent, main.ts/screen.ts DOM wiring).
+- Advisory: app.spec.ts guards CSS text, not rendering (fine as a regression guard; the rendered check above is the proof); `toBe`/`toEqual` over `toStrictEqual`; eslint ^10.17.0 young release, no `min-release-age`; a `test:mutation` script would enable the scripted mutation path.
+- PRD/plan: T1–T12 and PD1–PD9 met; deviations (scan_exclude, `test.css: true`, «Tiempos» on confirm, data: favicon) accepted.
+- External effects: none.
+- Ledger: review-ledger/full-pass.json, validated green (criteria 21/21, passes 4/4, gates basis undeclared).
+
+## Design-review fix 2 — forced-colours segment label (Implementer)
+
+- Finding (UI Designer, REVIEW): in forced colours (light and dark) only the top third of the segment label («TRABAJO», «TRABAJO · EN PAUSA») showed. Cause: Chrome's text backplate for `.time` is sized from its huge font (`line-height: 1`), reaches above the clock and is painted over the label's bottom (§9 broken).
+- Choice: lift `.segment` (`position: relative; z-index: 1`) inside `@media (forced-colors: active)`, not `.time { forced-color-adjust: none }`. Why: the clock keeps the system's forced adjustment (colour comes from the user's palette, nothing hand-picked), and the fix is scoped to the label that was hurt. 302b30c's `.mark` rules untouched.
+- RED: rendered probe (built app + vite preview + headless Chrome, CDP `setEmulatedMedia` forced-colors + prefers-color-scheme) reproduced the clipped «TRABAJO · EN PAUSA» in forced light. New spec in `src/styles/app.spec.ts` (forced-colors block lifts `.segment`) failed 1/3.
+- GREEN: rule added to `src/styles/app.css`; spec 3/3. Rendered: forced light + dark, running («TRABAJO») and paused («TRABAJO · EN PAUSA») show the whole label; computed `.segment` position relative / z-index 1 only under forced colours. Normal light/dark, running and paused: screenshots byte-identical to before the fix (static/auto).
+- Gates: build ✅ · typecheck ✅ · lint ✅ · vitest 171/171 ✅ · npm audit 0 ✅ · `lemony design-tokens validate` ✅ 133 tokens, no hardcoded values · `contrast` ✅ 23 pairs.

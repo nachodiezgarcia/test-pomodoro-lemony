@@ -38,3 +38,15 @@ describe('cycle marks in forced colours', () => {
     expect(rule(block, '.mark[data-filled]')).toContain('background: CanvasText');
   });
 });
+
+// Why: in forced colours Chrome paints a text backplate behind each line; the
+// clock's is sized from its huge font, reaches above it and covers the bottom of
+// the segment label — the only text naming the segment and the pause (§9).
+// Verified rendered (forced light/dark, running/paused); this guards the rule.
+describe('segment label in forced colours', () => {
+  it('stacks the label above the clock, so its backplate cannot cover it', () => {
+    const segment = rule(forcedColorsBlock(), '.segment');
+    expect(segment).toContain('position: relative');
+    expect(segment).toContain('z-index: 1');
+  });
+});

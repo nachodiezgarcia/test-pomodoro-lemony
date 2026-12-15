@@ -391,4 +391,12 @@ body[data-surface='break'] .dialog {
   .mark[data-filled] {
     background: CanvasText;
   }
+
+  /* The clock's text backplate is sized from its huge font and reaches above it,
+   * covering the bottom of the label: lift the label over it, so the segment and
+   * the pause stay readable as text (§9). */
+  .segment {
+    position: relative;
+    z-index: 1;
+  }
 }
