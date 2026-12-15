@@ -28,7 +28,7 @@ del harness, no una dependencia de la app).
 ## User Stories
 
 1. Como usuario, quiero pulsar Empezar y que corra un tramo de trabajo de 25:00, para concentrarme sin vigilar el reloj.
-2. Como usuario, quiero que al acabar un tramo suene un pitido corto y empiece solo el siguiente (5 min de descanso, o 15 tras cada 4 pomodoros), para no tener que intervenir.
+2. Como usuario, quiero que al acabar un tramo suenen tres pitidos cortos seguidos (PD9) y empiece solo el siguiente (5 min de descanso, o 15 tras cada 4 pomodoros), para no tener que intervenir.
 3. Como usuario, quiero pausar y reanudar con Empezar, para atender una interrupción sin perder el tiempo restante.
 4. Como usuario, quiero reiniciar el tramo actual y que quede parado, para volver a empezarlo cuando yo decida.
 5. Como usuario, quiero ver cuántos pomodoros llevo y cuánto falta para el descanso largo.
@@ -86,3 +86,7 @@ del harness, no una dependencia de la app).
 
 - [ ] Hand off to the Planner (`write-plan`) to turn this PRD into the task's plan.
 - [ ] Diseño de UI (paso de diseño del flujo) antes del plan: la tarea crea toda la interfaz.
+
+## Decisions from implementation
+
+- **PD9 — Pitido de fin de tramo**: al acabar cada tramo suenan tres pitidos seguidos con el mismo tono (unos 880 Hz, unos 0,2 s cada uno) y una pausa corta entre ellos, menos de 1 s en total; se programan por adelantado y se cancelan juntos igual que el pitido único (Pausar, Reiniciar, cambio de preajuste confirmado) — decided by the human at discovery D001 of task #1; discarded: un solo pitido corto (poco perceptible), 5 pitidos, repetir hasta que el usuario interactúe.

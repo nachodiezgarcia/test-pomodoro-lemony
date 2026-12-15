@@ -1,0 +1,124 @@
+/*
+ * Design tokens as CSS custom properties — semantic and component tiers of
+ * docs/design-tokens.json (the source of truth). Semantic tokens carry the resolved
+ * primitive value; component tokens point at their semantic token with var().
+ * src/styles/tokens.spec.ts fails if any value drifts from the JSON.
+ */
+:root {
+  /* semantic · color */
+  --color-surface-work: #0f0f10;
+  --color-surface-break: #0c1a26;
+  --color-accent: #ffd60a;
+  --color-text-strong: #f2f2f2;
+  --color-text-muted: #b0b0b0;
+  --color-on-accent: #0f0f10;
+  --color-border: #7a7a7a;
+  --color-disabled: #4a4a4a;
+  --color-focus-ring: #ffd60a;
+  --color-accent-hover: #ffe24d;
+  --color-accent-pressed: #e6bf00;
+  --color-surface-raised: #1c1c20;
+  --color-surface-raised-break: #16283a;
+  --color-divider: #4a4a4a;
+  --color-backdrop: #000000b3;
+
+  /* semantic · font */
+  --font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-weight-body: 400;
+  --font-weight-strong: 600;
+  --font-weight-display: 800;
+  --font-size-label: 0.8125rem;
+  --font-size-body: 1rem;
+  --font-size-title: 1.125rem;
+
+  /* semantic · space */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 48px;
+  --space-ring-offset: 2px;
+  --space-ring-width: 2px;
+
+  /* semantic · radius */
+  --radius-control: 6px;
+  --radius-round: 9999px;
+  --radius-surface: 10px;
+
+  /* component · timer */
+  --timer-color-work: var(--color-accent);
+  --timer-color-break: var(--color-text-strong);
+  --timer-weight: var(--font-weight-display);
+  --timer-color-paused: var(--color-text-muted);
+  --timer-size-min: 4rem;
+  --timer-size-fluid: min(26vw, 38vh);
+  --timer-size-max: 14rem;
+  --timer-tracking: -0.03em;
+
+  /* component · segment-label */
+  --segment-label-color-work: var(--color-text-muted);
+  --segment-label-color-break: var(--color-accent);
+  --segment-label-color-paused: var(--color-accent);
+  --segment-label-size: var(--font-size-label);
+  --segment-label-tracking: 0.12em;
+  --segment-label-color-paused-name: var(--color-text-muted);
+
+  /* component · button */
+  --button-min-height: 44px;
+  --button-radius: var(--radius-control);
+  --button-primary-bg: var(--color-accent);
+  --button-primary-fg: var(--color-on-accent);
+  --button-secondary-fg: var(--color-text-strong);
+  --button-secondary-border: var(--color-border);
+  --button-disabled-fg: var(--color-disabled);
+  --button-disabled-border: var(--color-disabled);
+  --button-font-size: var(--font-size-body);
+  --button-primary-bg-hover: var(--color-accent-hover);
+  --button-primary-bg-pressed: var(--color-accent-pressed);
+  --button-resume-fg: var(--color-accent);
+  --button-resume-border: var(--color-accent);
+  --button-outline-border-hover: var(--color-text-strong);
+  --button-outline-bg-pressed: var(--color-surface-raised);
+  --button-outline-bg-pressed-break: var(--color-surface-raised-break);
+
+  /* component · cycle-mark */
+  --cycle-mark-size: 12px;
+  --cycle-mark-color: var(--color-accent);
+
+  /* component · focus-ring */
+  --focus-ring-color: var(--color-focus-ring);
+  --focus-ring-width: var(--space-ring-width);
+  --focus-ring-offset: var(--space-ring-offset);
+
+  /* component · preset */
+  --preset-circle-size: 76px;
+  --preset-circle-border: var(--color-border);
+  --preset-circle-fg: var(--color-text-strong);
+  --preset-circle-selected-bg: var(--color-accent);
+  --preset-circle-selected-fg: var(--color-on-accent);
+  --preset-row-border: var(--color-divider);
+  --preset-row-border-hover: var(--color-border);
+  --preset-row-border-selected: var(--color-accent);
+  --preset-title-fg: var(--color-text-strong);
+  --preset-title-underline: var(--color-accent);
+  --preset-title-size: var(--font-size-title);
+  --preset-description-fg: var(--color-text-muted);
+  --preset-description-size: var(--font-size-label);
+  --preset-radius: var(--radius-control);
+  --preset-circle-text-size: var(--font-size-label);
+  --preset-circle-text-weight: 800;
+  --preset-list-max-width: 440px;
+
+  /* component · dialog */
+  --dialog-bg: var(--color-surface-raised);
+  --dialog-title-fg: var(--color-text-strong);
+  --dialog-body-fg: var(--color-text-muted);
+  --dialog-bg-break: var(--color-surface-raised-break);
+  --dialog-backdrop: var(--color-backdrop);
+  --dialog-padding: var(--space-lg);
+  --dialog-gap: var(--space-md);
+  --dialog-radius: var(--radius-surface);
+  --dialog-max-width: 440px;
+  --dialog-title-size: var(--font-size-title);
+  --dialog-title-weight: var(--font-weight-strong);
+}

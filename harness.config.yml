@@ -113,3 +113,9 @@ rollback:
 #   file: design/tokens.json
 #   scan_exclude:
 #     - src/design/
+
+# tokens.css is the CSS projection of docs/design-tokens.json (the one place raw token
+# values live in source); src/styles/tokens.spec.ts fails if it drifts from the JSON.
+design_tokens:
+  scan_exclude:
+    - src/styles/tokens.css
