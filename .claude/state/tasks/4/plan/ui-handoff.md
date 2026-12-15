@@ -91,7 +91,7 @@ Unchanged. README caption (PD8): «Tema ilustrado de la app. La ilustración de 
 - fallback background colour
 - central darkening (colour and opacity at its centre and edge)
 - break veil: normal alpha blending (no `mix-blend-mode`), based on `night-900` (task #1's break colour) at a stated opacity; it also covers the fallback colour, so a break reads as a break while the image loads
-- panel fill (about 0.92 opacity) for buttons, preset rows and dialog: work based on `ink-800`, break based on `night-800`; pressed fills (work and break)
+- panel fill (about 0.92 opacity) for buttons, preset rows and dialog: work based on `ink-800`, break based on `night-900` (D001), pressed break opaque `night-800`; pressed fills (work and break)
 - focus ring outer edge (dark)
 - halo: time work (yellow), time break (cyan); control glow (yellow, softer)
 - dialog shadow
@@ -126,7 +126,7 @@ requester's delegation of design details:
 4. The divider sits inside that full-strength area (the mockup reads that way).
 5. Explicit forced-colours rule hiding the illustration layer, veil and darkening, since browsers keep `url()` images.
 6. Pressed state: full-opacity lighter panel and `text-strong` border, work and break tokens, replacing `surface-raised`.
-7. Break veil: normal alpha over `night-900`, on the fixed layer, also over the fallback colour; break panel based on `night-800`.
+7. Break veil: normal alpha over `night-900`, on the fixed layer, also over the fallback colour; break panel based on `night-900` (D001: `night-800` fails 3:1 on the border; pressed break panel opaque `night-800`).
 8. Halo limits: tight, alpha ≤ 0.35, within the digits' box; checked in the browser at REVIEW.
 9. Background image: `public/fondo-pomodoro.webp`, token `$type: string` with `url(...)`; credit to the PRD, not the rule.
 10. Fixed layer `position: fixed; inset: 0`; the 1.6× upscale on 3× phones is accepted.
@@ -136,3 +136,95 @@ requester's delegation of design details:
 ## Open questions
 
 None.
+
+## Changed during implementation (PD11)
+
+The requester removed the central darkening («es un pegote en el centro»). It supersedes every
+mention of the darkening above (§2, §4, §5 divider, §9, §11 and tightened lines 3–4):
+
+- No radial darkening and no darkening tokens.
+- The label, time and counter each carry a tight dark text shadow hugging the glyphs (token,
+  `$type: shadow`, no spread), strong enough that the text reads on any part of the
+  illustration, including the paused grey time and the yellow time over the golden crystals.
+  The time's coloured halo (PD5) stacks outside that dark shadow; paused keeps only the dark one.
+- The divider sits on the illustration; it is decorative, no contrast floor.
+- The contrast tool cannot measure text over an image: the pairs for these texts are measured
+  against the darkest value the shadow guarantees only as a floor, and the real check is in the
+  browser over the brightest parts of the drawing (gold crystals, light magenta), at REVIEW.
+
+## Changed during implementation (PD12)
+
+The requester asked for a smooth hover on the preset rows. It overrides "no animations" (§2 motion
+dial, §8) for this one interaction only; motion dial becomes "still, except preset hover".
+
+- **Hover** on a not-chosen preset row: background eases to the accent yellow at low opacity
+  (translucent, the illustration still shows), its circle border and title underline warm
+  towards yellow; text stays legible (text pairs measured on the hovered fill).
+- **Timing**: a little slow and smooth — about 300 ms, ease-in-out — both in and out (leaving
+  eases back to the normal panel).
+- **Click**: the row becomes the chosen style already built (yellow border, yellow circle,
+  glow); the change to chosen may use the same easing.
+- **Chosen row**: no hover change.
+- **Reduced motion** (`prefers-reduced-motion: reduce`): no transition, instant change.
+- **Forced colours**: no translucent fill; hover keeps task #1's forced-colours behaviour.
+- Duration, easing and the hover fill are tokens (duration/cubicBezier types, colour with alpha).
+
+## Changed after the design review (agent-decided, details delegated)
+
+The UI Designer's REVIEW rejected two values for missing the mockup and PD3/PD5. The agent
+changes the contract (the requester delegated design details):
+
+- **Break veil** (supersedes "based on `night-900`" in §11 and tightened line 7): a saturated
+  cold blue, in the family around #1e3a6e or a cyan-leaning navy, at about 0.45–0.55, so the
+  drawing's hue visibly shifts to cold blue instead of just dimming. Panels keep `night-900` (PD10).
+- **Time halo** (supersedes §9's "tight, alpha ≤ 0.35, within the digits' box"): a soft,
+  luminous bloom like the mockup's 07:30 — blur about 0.15–0.25 em, alpha about 0.4–0.5, may
+  extend past the digits; yellow in work, cyan in break. Legibility is carried by the PD11
+  dark shadow, which becomes more diffuse (wider, lower alpha) so it no longer reads as an
+  outline; the paused grey time over light magenta is re-checked in the browser after.
+- **Empezar glow**: raised in step with the time halo so the two read consistent.
+
+## Changed during implementation (PD13 — meteors)
+
+The requester added falling meteors in breaks (PD13 in the PRD, read it whole; its details are
+the contract). Design-level points:
+
+- **Look**: the meteors are the illustration's own crystals (gold and cyan, dark outline), cut
+  out with transparency; sizes vary roughly like the crystals in the drawing; each casts a soft
+  shadow so it reads as in front of the background.
+- **Layering**: illustration → veil → meteors → app column. Meteors take the pointer only where
+  no control of the app is on top.
+- **Motion**: real-time physics, not slow motion; entry diagonal from the top, alternating sides;
+  they settle on the viewport floor. Grab shows a grab cursor; a thrown meteor keeps its
+  release velocity and spin.
+- **Puff**: at the end of the break each meteor bursts into a small cloud of dust in its own
+  colours that drifts and fades out within about a second.
+- **Motion dial**: "still, except preset hover (PD12) and meteors (PD13)".
+- **Reduced motion**: meteors appear resting on the floor, no fall, no puff. **Forced colours**:
+  none.
+- All new values (counts aside) — sizes, shadow, dust colours, timings, gravity if exposed to CSS —
+  follow `.claude/rules/design-tokens.md` where they are design values.
+
+## Tuned by the requester (PD12 hover, after seeing it)
+
+Supersedes the PD12 section's fill and timing: the requester found the faint yellow tint
+«demasiado oscuro … no parece el color nuestro», asked for the text colour to ease too, and
+then for a calmer, slower change.
+
+- Hover fill: our accent yellow at about 0.85 (bright, reads as `#ffd60a`); title, description,
+  circle text, circle border and underline ease to dark ink (`on-accent`); row border to accent.
+- Timing: about 600 ms, gentle ease-in-out, for every property, in and out; the click into the
+  chosen style uses the same curve.
+- Pressed shows at once on the pressed panel with its light text.
+
+After the design review (agent-decided): break veil `#0b5f9a` at 0.55 (cyan-leaning, the navies
+turned purple over the magenta); time halo a two-layer bloom; the time's dark shadow more diffuse
+(lighter than the 0.8 floor the contrast pairs use, which now matches only the label and counter
+shadow; the browser check over gold and light magenta is the proof); Empezar and chosen-preset
+glow 28px/4px at 0.5.
+
+## Tuned by the requester (break veil)
+
+The requester found the cyan-leaning veil «demasiado azulado» and asked for less blue, a subtle
+cue. Supersedes the veil values above: a soft cool blue-grey, `#3d6e94` at 0.35, which keeps the
+drawing's own colours with a gentle cool cast and still reads as not-Work at a glance.
