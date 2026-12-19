@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "step": "full-pass",
+  "criteria": [
+    {
+      "id": "T1",
+      "evidence": "src/core/presets.ts:1 widens PresetId with 'medium'; :16 appends { id: 'medium', title: 'Tramos medios', work: 20, break: 4, longBreak: 12 } last; DEFAULT_PRESET_ID stays 'classic'; pomodoro.spec.ts:188 pins the four in order classic, long, short, medium and the classic default"
+    },
+    {
+      "id": "T2",
+      "evidence": "preset-view.spec.ts pins the fourth row (Tramos medios, 20/4/12, description) pressed only when chosen, and the announcement 'Tiempos: Tramos medios, 20, 4 y 12 minutos'; pomodoro.spec.ts:234 covers selectPreset('medium') mid-segment -> needs-confirmation then confirm -> 20:00 stopped; headless Chrome shows the row rendered"
+    },
+    {
+      "id": "PD1",
+      "evidence": "durations 20/4/12 in presets.ts:16, asserted in both specs; hand probe work 20->25 killed by 4 tests"
+    },
+    {
+      "id": "PD2",
+      "evidence": "title 'Tramos medios', last entry after 'Tramos cortos'; rendered DOM order Clásico, Concentración larga, Tramos cortos, Tramos medios"
+    },
+    {
+      "id": "PD3",
+      "evidence": "row produced by the same data-driven presetItems/screen path as the others (no per-preset code); description and circle text asserted; confirm-dialog path tested via needs-confirmation; Clásico the only aria-pressed=true row by default in the rendered DOM"
+    }
+  ],
+  "gates": [
+    { "kind": "script", "script": "typecheck", "evidence": "tsc --noEmit clean" },
+    { "kind": "script", "script": "lint", "evidence": "eslint . clean" },
+    { "kind": "script", "script": "test", "evidence": "vitest run 318/318 green, 11 files" },
+    { "kind": "script", "script": "build", "evidence": "tsc + vite build ok" },
+    { "kind": "script", "script": "audit", "evidence": "npm audit --audit-level=moderate: 0 vulnerabilities" },
+    {
+      "kind": "real-run",
+      "evidence": "headless Chrome --dump-dom against the dev server on :5173 serving this worktree: rows in order Clásico, Concentración larga, Tramos cortos, Tramos medios; the last shows 20/4/12 and 'Trabajo 20 min · Descanso 4 min · Descanso largo 12 min'; 1 aria-pressed=true (Clásico), 3 false"
+    }
+  ],
+  "mutants": {
+    "basis": "no-declared-risk"
+  },
+  "passes": [
+    {
+      "name": "senior-review",
+      "outcome": "none",
+      "examined": ["src/core/presets.ts", "docs/prds/tramos-medios-2026-12-19.md"]
+    },
+    {
+      "name": "security-review",
+      "outcome": "none",
+      "examined": ["src/core/presets.ts", "docs/prds/tramos-medios-2026-12-19.md"]
+    },
+    {
+      "name": "silent-failure-hunter",
+      "outcome": "none",
+      "examined": ["src/core/presets.ts", "docs/prds/tramos-medios-2026-12-19.md"]
+    },
+    {
+      "name": "test-gap-report",
+      "outcome": "none",
+      "examined": ["src/core/presets.ts", "docs/prds/tramos-medios-2026-12-19.md"]
+    }
+  ],
+  "external_effects": {
+    "outcome": "none",
+    "reason": "purely additive: a new preset entry and a widened PresetId union in a private app; nothing persisted, no surface others consume changes, default stays classic"
+  }
+}

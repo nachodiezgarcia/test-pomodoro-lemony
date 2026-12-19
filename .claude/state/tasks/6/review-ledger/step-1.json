@@ -1,0 +1,39 @@
+{
+  "version": 3,
+  "step": 1,
+  "criteria": [
+    {
+      "id": "T1",
+      "evidence": "src/core/presets.ts adds 'medium' to PresetId and { id: 'medium', title: 'Tramos medios', work: 20, break: 4, longBreak: 12 } as the last PRESETS entry; DEFAULT_PRESET_ID stays 'classic'; pomodoro.spec.ts presets test pins all four in order classic, long, short, medium and the classic default (PD1, PD2)"
+    },
+    {
+      "id": "T2",
+      "evidence": "preset-view.spec.ts pins the fourth row (title, 20/4/12, description, pressed only when chosen) and the announcement 'Tiempos: Tramos medios, 20, 4 y 12 minutos'; pomodoro.spec.ts covers selectPreset('medium') mid-segment -> needs-confirmation, then confirm -> 20:00 stopped; headless Chrome on the dev server renders the row (PD3)"
+    }
+  ],
+  "gates": [
+    { "kind": "script", "script": "typecheck", "evidence": "tsc --noEmit clean" },
+    { "kind": "script", "script": "lint", "evidence": "eslint . clean" },
+    { "kind": "script", "script": "test", "evidence": "vitest run 318/318 green, 11 files" },
+    { "kind": "script", "script": "build", "evidence": "tsc + vite build ok" },
+    { "kind": "script", "script": "audit", "evidence": "npm audit --audit-level=moderate: 0 vulnerabilities" },
+    {
+      "kind": "real-run",
+      "evidence": "headless Chrome --dump-dom against the running dev server on :5173: four preset rows, the last shows 'Tramos medios', '20/4/12' and 'Trabajo 20 min · Descanso 4 min · Descanso largo 12 min', only Clásico aria-pressed=true by default"
+    }
+  ],
+  "mutants": {
+    "basis": "no-declared-risk"
+  },
+  "passes": [
+    {
+      "name": "senior-review",
+      "outcome": "none",
+      "examined": ["src/core/presets.ts"]
+    }
+  ],
+  "external_effects": {
+    "outcome": "none",
+    "reason": "purely additive: a new preset entry and a widened PresetId union; nothing persisted, no surface others consume changes, default stays classic"
+  }
+}
