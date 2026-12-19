@@ -13,4 +13,4 @@ paths:
 - `harness.config.yml` excludes `src/styles/tokens.css` from the hardcode scan (`design_tokens.scan_exclude`), because that file holds the projection.
 - A new or changed design value goes into the JSON first, then into `tokens.css`, then the spec. `lemony design-tokens validate` and `lemony design-tokens contrast` must pass.
 - Opacity/transparency, glow and shadow values are tokens too: in the JSON (opacity as `$type: number`, glows and shadows as `$type: shadow`), projected to `tokens.css` the same way, never literals in `app.css`.
-- Target look: `docs/images/tema-ilustrado.png` is the mockup of the illustrated theme in preparation (translucent panels over an illustration, glows, shadows). It shows where the design values are heading, not the current UI; its tokens are not in the JSON yet. Its «50/11/30» is a typo for 50/10/30.
+- Target look: `docs/images/tema-ilustrado.png` is the mockup of the illustrated theme (translucent panels over an illustration, glows, shadows). The theme is built and its tokens are in `docs/design-tokens.json`; the mockup stays the reference for the look. Its «50/11/30» is a typo for 50/10/30.
