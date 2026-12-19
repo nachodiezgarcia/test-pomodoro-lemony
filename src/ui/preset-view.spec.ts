@@ -26,13 +26,22 @@ describe('preset list texts', () => {
         description: 'Trabajo 15 min · Descanso 3 min · Descanso largo 10 min',
         pressed: false,
       },
+      {
+        id: 'medium',
+        title: 'Tramos medios',
+        combination: '20/4/12',
+        description: 'Trabajo 20 min · Descanso 4 min · Descanso largo 12 min',
+        pressed: false,
+      },
     ]);
     expect(presetItems('classic').filter((p) => p.pressed)).toHaveLength(1);
-    expect(PRESETS).toHaveLength(3);
+    expect(presetItems('medium').filter((p) => p.pressed).map((p) => p.id)).toEqual(['medium']);
+    expect(PRESETS).toHaveLength(4);
   });
 
   it('announces a change as «Tiempos: <Título>, a, b y c minutos»', () => {
     expect(presetAnnouncement(presetById('classic'))).toBe('Tiempos: Clásico, 25, 5 y 15 minutos');
     expect(presetAnnouncement(presetById('short'))).toBe('Tiempos: Tramos cortos, 15, 3 y 10 minutos');
+    expect(presetAnnouncement(presetById('medium'))).toBe('Tiempos: Tramos medios, 20, 4 y 12 minutos');
   });
 });

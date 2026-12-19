@@ -185,11 +185,12 @@ describe('Pomodoro — several segments without a tick', () => {
 });
 
 describe('Pomodoro — presets', () => {
-  it('offers 25/5/15 (default), 50/10/30 and 15/3/10 with their titles', () => {
+  it('offers 25/5/15 (default), 50/10/30, 15/3/10 and 20/4/12 with their titles', () => {
     expect(PRESETS.map((x) => [x.id, x.title, x.work, x.break, x.longBreak])).toEqual([
       ['classic', 'Clásico', 25, 5, 15],
       ['long', 'Concentración larga', 50, 10, 30],
       ['short', 'Tramos cortos', 15, 3, 10],
+      ['medium', 'Tramos medios', 20, 4, 12],
     ]);
     const p = new Pomodoro(fakeClock().now);
     expect(p.snapshot().presetId).toBe('classic');
@@ -229,6 +230,20 @@ describe('Pomodoro — presets', () => {
       expect(s.remainingMs).toBe(24 * MIN);
     },
   );
+
+  it('choosing Tramos medios with a segment halfway asks for confirmation like the others', () => {
+    const clock = fakeClock();
+    const p = new Pomodoro(clock.now);
+    p.start();
+    clock.advance(MIN);
+    expect(p.selectPreset('medium')).toBe('needs-confirmation');
+    expect(p.snapshot().presetId).toBe('classic');
+    p.confirmPreset('medium');
+    const s = p.snapshot();
+    expect(s.presetId).toBe('medium');
+    expect(s.status).toBe('stopped');
+    expect(s.remainingMs).toBe(20 * MIN);
+  });
 
   it('confirming restarts the segment in course with the new duration, stopped, keeping the count', () => {
     const clock = fakeClock();
